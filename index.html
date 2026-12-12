@@ -7,2421 +7,282 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --bg: #0a0a0c;
-    --surface: #121216;
-    --surface-2: #17171c;
-    --surface-3: #1d1d24;
-    --line: #26262e;
-    --line-strong: #33333d;
-    --text: #f2f2f5;
-    --text-2: #a0a0ab;
-    --text-3: #6b6b76;
-    --accent: #4f8cff;
-    --accent-hover: #6ba0ff;
-    --win: #37d67a;
-    --lose: #ff5a6a;
-    --gold: #e6b455;
-    --r-common: #7a7a86;
-    --r-uncommon: #37d67a;
-    --r-rare: #4f8cff;
-    --r-epic: #b06bff;
-    --r-legendary: #e6b455;
-    --radius-sm: 10px;
-    --radius: 14px;
-    --radius-lg: 20px;
+    --bg: #0a0a0c; --surface: #121216; --surface-2: #17171c; --surface-3: #1d1d24;
+    --line: #26262e; --line-strong: #33333d; --text: #f2f2f5; --text-2: #a0a0ab;
+    --text-3: #6b6b76; --accent: #4f8cff; --accent-hover: #6ba0ff;
+    --win: #37d67a; --lose: #ff5a6a; --gold: #e6b455;
+    --r-common: #7a7a86; --r-uncommon: #37d67a; --r-rare: #4f8cff;
+    --r-epic: #b06bff; --r-legendary: #e6b455;
+    --radius-sm: 10px; --radius: 14px; --radius-lg: 20px;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent;
       font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif; }
   html, body { height: 100%; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    position: relative;
-    -webkit-font-smoothing: antialiased;
-    font-feature-settings: "tnum" 1, "cv11" 1;
-  }
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+  body { background: var(--bg); color: var(--text); display: flex; flex-direction: column;
+    overflow: hidden; position: relative; -webkit-font-smoothing: antialiased;
+    font-feature-settings: "tnum" 1, "cv11" 1; }
+  body::before { content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
       linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
-    background-size: 32px 32px;
-    pointer-events: none;
-    z-index: 0;
-  }
+    background-size: 32px 32px; pointer-events: none; z-index: 0; }
+  #snowCanvas { position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; opacity: 0.45; }
 
-  #snowCanvas {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.45;
-  }
-
-  .header {
-    position: relative;
-    z-index: 10;
-    padding: 14px 18px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(10, 10, 12, 0.85);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line);
-  }
-  .logo {
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .logo-mark {
-    width: 24px;
-    height: 24px;
-    border-radius: 7px;
-    background: var(--accent);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-  }
+  .header { position: relative; z-index: 10; padding: 14px 18px; display: flex;
+    justify-content: space-between; align-items: center;
+    background: rgba(10,10,12,0.85); backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .logo { font-size: 16px; font-weight: 600; letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 8px; }
+  .logo-mark { width: 24px; height: 24px; border-radius: 7px; background: var(--accent);
+    display: inline-flex; align-items: center; justify-content: center; color: #fff; }
   .logo-mark svg { width: 14px; height: 14px; }
   .logo-text { color: var(--text); }
   .logo-text b { color: var(--accent); font-weight: 600; }
-
   .balances { display: flex; gap: 8px; align-items: center; }
-  .pill {
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 7px 12px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 13px;
-    font-weight: 600;
-    font-family: var(--mono);
-    transition: background 0.15s ease, border-color 0.15s ease;
-  }
+  .pill { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 7px 12px; display: flex; align-items: center; gap: 7px;
+    font-size: 13px; font-weight: 600; font-family: var(--mono);
+    transition: background .15s, border-color .15s; }
   .pill:hover { background: var(--surface-3); }
-  .pill:active { transform: scale(0.98); }
-  .pill-accent {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-    font-family: inherit;
-    font-weight: 600;
-    cursor: pointer;
-  }
+  .pill-accent { background: var(--accent); border-color: var(--accent); color: #fff;
+    font-family: inherit; font-weight: 600; cursor: pointer; }
   .pill-accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-
-  .coin-icon {
-    width: 18px; height: 18px;
-    border-radius: 6px;
-    background: var(--surface-3);
-    border: 1px solid var(--line-strong);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    color: var(--accent);
-  }
+  .coin-icon { width: 18px; height: 18px; border-radius: 6px; background: var(--surface-3);
+    border: 1px solid var(--line-strong); display: inline-flex; align-items: center;
+    justify-content: center; flex-shrink: 0; color: var(--accent); }
   .coin-icon svg { width: 11px; height: 11px; display: block; }
   .pill-accent .coin-icon { background: rgba(255,255,255,0.15); border-color: transparent; color: #fff; }
 
-  .live-feed {
-    position: relative;
-    z-index: 5;
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding: 10px 18px;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
-    scrollbar-width: none;
-  }
+  .live-feed { position: relative; z-index: 5; display: flex; gap: 6px;
+    overflow-x: auto; padding: 10px 18px; background: var(--bg);
+    border-bottom: 1px solid var(--line); scrollbar-width: none; }
   .live-feed::-webkit-scrollbar { display: none; }
-  .live-item {
-    flex-shrink: 0;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 6px 10px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    animation: slideIn 0.35s ease;
-  }
-  @keyframes slideIn {
-    from { transform: translateX(12px); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
-  }
-  .live-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--win);
-    box-shadow: 0 0 0 3px rgba(55, 214, 122, 0.15);
-  }
-  .live-text {
-    color: var(--text-2);
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    white-space: nowrap;
-  }
-  .live-price {
-    color: var(--text);
-    font-weight: 600;
-    font-family: var(--mono);
-    font-size: 11px;
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-  }
+  .live-item { flex-shrink: 0; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 10px; display: flex; align-items: center;
+    gap: 8px; font-size: 12px; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { transform: translateX(12px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--win);
+    box-shadow: 0 0 0 3px rgba(55,214,122,0.15); }
+  .live-text { color: var(--text-2); font-weight: 500; display: flex;
+    align-items: center; gap: 5px; white-space: nowrap; }
+  .live-price { color: var(--text); font-weight: 600; font-family: var(--mono);
+    font-size: 11px; display: inline-flex; align-items: center; gap: 3px; }
 
-  .content {
-    position: relative;
-    z-index: 1;
-    flex: 1;
-    overflow-y: auto;
-    padding: 20px 18px;
-    padding-bottom: 110px;
-    scrollbar-width: none;
-  }
+  .content { position: relative; z-index: 1; flex: 1; overflow-y: auto;
+    padding: 20px 18px; padding-bottom: 110px; scrollbar-width: none; }
   .content::-webkit-scrollbar { display: none; }
   .tab-page { display: none; flex-direction: column; gap: 20px; }
-  .tab-page.active { display: flex; animation: pageIn 0.25s ease; }
-  @keyframes pageIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .page-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 4px;
-  }
-  .page-title {
-    font-size: 22px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: var(--text);
-  }
-  .page-sub {
-    font-size: 12px;
-    color: var(--text-3);
-    font-weight: 500;
-  }
+  .tab-page.active { display: flex; animation: pageIn .25s ease; }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .page-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
+  .page-title { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+  .page-sub { font-size: 12px; color: var(--text-3); font-weight: 500; }
 
-  .cases-grid, .games-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .case-card, .game-card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 16px;
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    position: relative;
-    overflow: hidden;
-  }
-  .case-card:hover, .game-card:hover {
-    background: var(--surface-2);
-    border-color: var(--line-strong);
-  }
-  .case-card:active, .game-card:active { transform: scale(0.985); }
-
-  .game-icon {
-    width: 36px; height: 36px;
-    border-radius: 9px;
-    background: var(--surface-3);
-    border: 1px solid var(--line-strong);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--accent);
-  }
+  .cases-grid, .games-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .case-card, .game-card { background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px; cursor: pointer;
+    transition: background .15s, border-color .15s, transform .1s;
+    display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden; }
+  .case-card:hover, .game-card:hover { background: var(--surface-2); border-color: var(--line-strong); }
+  .case-card:active, .game-card:active { transform: scale(.985); }
+  .game-icon { width: 36px; height: 36px; border-radius: 9px; background: var(--surface-3);
+    border: 1px solid var(--line-strong); display: inline-flex; align-items: center;
+    justify-content: center; color: var(--accent); }
   .game-icon svg { width: 18px; height: 18px; }
-  .game-name {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text);
-    letter-spacing: -0.01em;
-  }
-  .game-desc {
-    font-size: 11px;
-    color: var(--text-3);
-    font-weight: 500;
-    margin-top: -6px;
-  }
-
-  .case-name {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text);
-    letter-spacing: -0.01em;
-    margin-bottom: 2px;
-  }
-  .case-price {
-    color: var(--text-2);
-    font-weight: 600;
-    font-family: var(--mono);
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
+  .game-name { font-size: 14px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+  .game-desc { font-size: 11px; color: var(--text-3); font-weight: 500; margin-top: -6px; }
+  .case-name { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; margin-bottom: 2px; }
+  .case-price { color: var(--text-2); font-weight: 600; font-family: var(--mono);
+    font-size: 13px; display: flex; align-items: center; gap: 4px; }
   .case-price .coin-icon { width: 14px; height: 14px; border-radius: 4px; }
   .case-price .coin-icon svg { width: 9px; height: 9px; }
 
-  .profile-card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    padding: 24px 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-  }
-  .profile-avatar {
-    width: 72px; height: 72px;
-    border-radius: 50%;
-    background: var(--surface-3);
-    border: 1px solid var(--line-strong);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 26px;
-    font-weight: 600;
-    color: var(--text);
-    margin-bottom: 10px;
-    overflow: hidden;
-    position: relative;
-  }
+  .profile-card { background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius-lg); padding: 24px 20px; display: flex;
+    flex-direction: column; align-items: center; gap: 4px; }
+  .profile-avatar { width: 72px; height: 72px; border-radius: 50%; background: var(--surface-3);
+    border: 1px solid var(--line-strong); display: flex; align-items: center;
+    justify-content: center; font-size: 26px; font-weight: 600; color: var(--text);
+    margin-bottom: 10px; overflow: hidden; position: relative; }
   .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .profile-name {
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    margin-bottom: 16px;
-  }
-  .profile-balance-label {
-    font-size: 11px;
-    color: var(--text-3);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-bottom: 4px;
-  }
-  .profile-balance {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 32px;
-    font-weight: 600;
-    font-family: var(--mono);
-    letter-spacing: -0.02em;
-    margin-bottom: 20px;
-    color: var(--text);
-  }
+  .profile-name { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 4px; }
+  .profile-auth-badge { font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .08em; padding: 3px 10px; border-radius: 6px; margin-bottom: 16px;
+    background: var(--surface-3); border: 1px solid var(--line-strong); color: var(--text-2); }
+  .profile-auth-badge.tg { color: var(--accent); border-color: rgba(79,140,255,.4); }
+  .profile-balance-label { font-size: 11px; color: var(--text-3); font-weight: 600;
+    text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+  .profile-balance { display: flex; align-items: center; gap: 8px; font-size: 32px;
+    font-weight: 600; font-family: var(--mono); letter-spacing: -0.02em;
+    margin-bottom: 20px; color: var(--text); }
   .profile-balance .coin-icon { width: 24px; height: 24px; border-radius: 7px; }
   .profile-balance .coin-icon svg { width: 14px; height: 14px; }
-
   .profile-actions { display: flex; gap: 8px; width: 100%; margin-bottom: 20px; }
-  .btn-action {
-    flex: 1;
-    padding: 12px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--surface-2);
-    color: var(--text);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
-    font-family: inherit;
-  }
+  .btn-action { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: background .15s, border-color .15s; font-family: inherit; }
   .btn-action:hover { background: var(--surface-3); }
-  .btn-action.primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
+  .btn-action.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .btn-action.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-action.danger { color: var(--lose); border-color: rgba(255,90,106,.4); }
+  .btn-action.danger:hover { background: rgba(255,90,106,.1); }
 
-  .rank-section {
-    width: 100%;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .rank-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-  }
+  .rank-section { width: 100%; background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .rank-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
   .rank-title { color: var(--text); font-weight: 600; }
   .rank-next { color: var(--text-3); font-weight: 500; }
-  .progress-bg {
-    width: 100%;
-    height: 4px;
-    background: var(--bg);
-    border-radius: 2px;
-    overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%;
-    background: var(--accent);
-    width: 0%;
-    border-radius: 2px;
-    transition: width 0.4s ease;
-  }
-  .rank-meta {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: var(--text-3);
-    font-family: var(--mono);
-  }
+  .progress-bg { width: 100%; height: 4px; background: var(--bg); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); width: 0%; border-radius: 2px; transition: width .4s ease; }
+  .rank-meta { display: flex; justify-content: space-between; font-size: 11px;
+    color: var(--text-3); font-family: var(--mono); }
 
-  .profile-section-box {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .section-title {
-    font-size: 14px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--text);
-  }
+  .profile-section-box { background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; }
+  .section-title { font-size: 14px; font-weight: 600; display: flex; align-items: center;
+    gap: 8px; color: var(--text); }
   .section-title svg { width: 16px; height: 16px; color: var(--text-3); }
-  .section-link {
-    color: var(--accent);
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: color 0.15s ease;
-  }
+  .section-link { color: var(--accent); font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: color .15s; }
   .section-link:hover { color: var(--accent-hover); }
 
   .promo-input-row { display: flex; gap: 8px; width: 100%; }
-  .promo-input {
-    flex: 1;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 0 14px;
-    height: 44px;
-    color: var(--text);
-    outline: none;
-    font-size: 14px;
-    font-family: inherit;
-    transition: border-color 0.15s ease;
-  }
-  .promo-input:focus { border-color: var(--accent); }
-  .promo-input::placeholder { color: var(--text-3); }
-  .promo-btn {
-    background: var(--surface-3);
-    border: 1px solid var(--line-strong);
-    color: var(--text);
-    border-radius: 10px;
-    padding: 0 18px;
-    height: 44px;
-    font-weight: 600;
-    font-size: 13px;
-    cursor: pointer;
-    transition: background 0.15s ease;
-    font-family: inherit;
-  }
+  .promo-input, .auth-input { flex: 1; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 10px; padding: 0 14px; height: 44px; color: var(--text); outline: none;
+    font-size: 14px; font-family: inherit; transition: border-color .15s; width: 100%; }
+  .promo-input:focus, .auth-input:focus { border-color: var(--accent); }
+  .promo-input::placeholder, .auth-input::placeholder { color: var(--text-3); }
+  .promo-btn { background: var(--surface-3); border: 1px solid var(--line-strong);
+    color: var(--text); border-radius: 10px; padding: 0 18px; height: 44px;
+    font-weight: 600; font-size: 13px; cursor: pointer; transition: background .15s;
+    font-family: inherit; }
   .promo-btn:hover { background: var(--line-strong); }
 
-  .inventory-scroll {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-    scrollbar-width: none;
-  }
+  .inventory-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
   .inventory-scroll::-webkit-scrollbar { display: none; }
-  .inv-card {
-    flex-shrink: 0;
-    width: 96px;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
-  }
+  .inv-card { flex-shrink: 0; width: 96px; background: var(--surface-2);
+    border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px;
+    display: flex; flex-direction: column; gap: 6px; cursor: pointer;
+    transition: background .15s, border-color .15s; }
   .inv-card:hover { background: var(--surface-3); border-color: var(--line-strong); }
-  .inv-card-icon {
-    width: 100%;
-    aspect-ratio: 1;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-3);
-    overflow: hidden;
-  }
+  .inv-card-icon { width: 100%; aspect-ratio: 1; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; display: flex; align-items: center;
+    justify-content: center; color: var(--text-3); overflow: hidden; }
   .inv-card-icon svg { width: 24px; height: 24px; }
   .inv-card-icon img { width: 100%; height: 100%; object-fit: contain; }
-  .inv-card-name {
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--text);
-    line-height: 1.25;
-    height: 26px;
-    overflow: hidden;
-  }
-  .inv-card-price {
-    font-size: 11px;
-    font-weight: 600;
-    font-family: var(--mono);
-    color: var(--text-2);
-    display: flex;
-    align-items: center;
-    gap: 3px;
-  }
+  .inv-card-name { font-size: 11px; font-weight: 500; color: var(--text);
+    line-height: 1.25; height: 26px; overflow: hidden; }
+  .inv-card-price { font-size: 11px; font-weight: 600; font-family: var(--mono);
+    color: var(--text-2); display: flex; align-items: center; gap: 3px; }
   .inv-card-price .coin-icon { width: 10px; height: 10px; border-radius: 3px; }
   .inv-card-price .coin-icon svg { width: 7px; height: 7px; }
-  .empty-inv-text {
-    color: var(--text-3);
-    font-size: 12px;
-    text-align: center;
-    padding: 20px 0;
-    font-weight: 500;
-  }
+  .empty-inv-text { color: var(--text-3); font-size: 12px; text-align: center;
+    padding: 20px 0; font-weight: 500; }
 
-  .best-win-card {
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 16px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-  .best-win-icon {
-    width: 44px; height: 44px;
-    border-radius: 10px;
-    background: var(--bg);
-    border: 1px solid var(--line-strong);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--gold);
-    flex-shrink: 0;
-  }
+  .best-win-card { background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px; display: flex; align-items: center; gap: 14px; }
+  .best-win-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--bg);
+    border: 1px solid var(--line-strong); display: flex; align-items: center;
+    justify-content: center; color: var(--gold); flex-shrink: 0; }
   .best-win-icon svg { width: 22px; height: 22px; }
   .best-win-info { display: flex; flex-direction: column; gap: 2px; }
-  .best-win-title {
-    font-size: 10px;
-    color: var(--text-3);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-  .best-win-value {
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--text);
-    font-family: var(--mono);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
+  .best-win-title { font-size: 10px; color: var(--text-3); font-weight: 600;
+    text-transform: uppercase; letter-spacing: .08em; }
+  .best-win-value { font-size: 20px; font-weight: 600; color: var(--text);
+    font-family: var(--mono); display: flex; align-items: center; gap: 4px; }
   .best-win-value .coin-icon { width: 14px; height: 14px; border-radius: 4px; }
   .best-win-value .coin-icon svg { width: 9px; height: 9px; color: var(--gold); }
-  .best-win-desc {
-    font-size: 11px;
-    color: var(--text-3);
-    font-weight: 500;
-  }
+  .best-win-desc { font-size: 11px; color: var(--text-3); font-weight: 500; }
 
   .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .stat-card {
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .stat-title {
-    font-size: 10px;
-    color: var(--text-3);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-  .stat-value {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--text);
-    font-family: var(--mono);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    letter-spacing: -0.02em;
-  }
+  .stat-card { background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: var(--radius-sm); padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+  .stat-title { font-size: 10px; color: var(--text-3); font-weight: 600;
+    text-transform: uppercase; letter-spacing: .08em; }
+  .stat-value { font-size: 18px; font-weight: 600; color: var(--text);
+    font-family: var(--mono); display: flex; align-items: center; gap: 4px; letter-spacing: -0.02em; }
   .stat-value .coin-icon { width: 12px; height: 12px; border-radius: 3px; }
   .stat-value .coin-icon svg { width: 8px; height: 8px; }
-  .stat-sub {
-    font-size: 10px;
-    color: var(--text-3);
-    font-weight: 500;
-  }
+  .stat-sub { font-size: 10px; color: var(--text-3); font-weight: 500; }
 
   .settings-list { display: flex; flex-direction: column; }
-  .setting-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 0;
-    cursor: pointer;
-    transition: color 0.15s ease;
-    border-bottom: 1px solid var(--line);
-  }
+  .setting-row { display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 0; cursor: pointer; transition: color .15s; border-bottom: 1px solid var(--line); }
   .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
   .setting-row:first-child { padding-top: 0; }
   .setting-row:hover .setting-text { color: var(--accent); }
-  .setting-text {
-    font-size: 13px;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--text);
-    transition: color 0.15s ease;
-  }
+  .setting-text { font-size: 13px; font-weight: 500; display: flex; align-items: center;
+    gap: 10px; color: var(--text); transition: color .15s; }
   .setting-text svg { width: 16px; height: 16px; color: var(--text-3); }
   .setting-chevron { color: var(--text-3); }
 
-  .game-screen {
-    position: fixed;
-    inset: 0;
-    background: var(--bg);
-    z-index: 200;
-    display: none;
-    flex-direction: column;
-    overflow-y: auto;
-  }
-  .game-screen.active { display: flex; animation: pageIn 0.2s ease; }
-  .game-top-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--line);
-    background: rgba(10, 10, 12, 0.9);
-    backdrop-filter: blur(12px);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-  .game-back-btn {
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    color: var(--text);
-    padding: 7px 14px;
-    border-radius: 8px;
-    font-weight: 500;
-    font-size: 12px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-family: inherit;
-    transition: background 0.15s ease;
-  }
+  .game-screen, .opening-screen { position: fixed; inset: 0; background: var(--bg);
+    z-index: 200; display: none; flex-direction: column; overflow-y: auto; }
+  .opening-screen { z-index: 300; }
+  .game-screen.active, .opening-screen.active { display: flex; animation: pageIn .2s ease; }
+  .game-top-bar, .op-top-bar { display: flex; justify-content: space-between;
+    align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line);
+    background: rgba(10,10,12,.9); backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 10; }
+  .game-back-btn { background: var(--surface-2); border: 1px solid var(--line);
+    color: var(--text); padding: 7px 14px; border-radius: 8px; font-weight: 500;
+    font-size: 12px; cursor: pointer; display: flex; align-items: center;
+    gap: 6px; font-family: inherit; transition: background .15s; }
   .game-back-btn:hover { background: var(--surface-3); }
   .game-back-btn svg { width: 14px; height: 14px; }
   .game-title { font-weight: 600; font-size: 14px; }
 
-  .upgrade-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 24px 20px;
-    width: 100%;
-    flex: 1;
-    gap: 20px;
-  }
-  .wheel-wrapper {
-    position: relative;
-    width: 200px;
-    height: 200px;
-    border-radius: 50%;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: border-color 0.3s ease;
-  }
+  .upgrade-container { display: flex; flex-direction: column; align-items: center;
+    padding: 24px 20px; width: 100%; flex: 1; gap: 20px; }
+  .wheel-wrapper { position: relative; width: 200px; height: 200px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--line); display: flex;
+    align-items: center; justify-content: center; transition: border-color .3s; }
   .wheel-wrapper.win { border-color: var(--win); }
   .wheel-wrapper.lose { border-color: var(--lose); }
-  .wheel-bg {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
+  .wheel-bg { position: absolute; inset: 0; border-radius: 50%;
     background: conic-gradient(var(--accent) 0deg, var(--accent) 0deg, var(--surface-2) 0deg, var(--surface-2) 360deg);
-    transition: background 0.4s ease;
-    -webkit-mask: radial-gradient(circle, transparent 0 82px, #000 82px 100px);
-    mask: radial-gradient(circle, transparent 0 82px, #000 82px 100px);
-  }
-  .arrow {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 0;
-    height: 0;
-    margin-left: -6px;
-    margin-top: -98px;
-    border-left: 6px solid transparent;
-    border-right: 6px solid transparent;
-    border-bottom: 11px solid var(--text);
-    transform-origin: 50% 98px;
-    z-index: 5;
-    transition: transform 4s cubic-bezier(0.2, 0.9, 0.3, 1.05);
-  }
-  .wheel-center {
-    position: relative;
-    z-index: 2;
-    width: 150px;
-    height: 150px;
-    background: var(--surface-2);
-    border-radius: 50%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--line);
-    gap: 4px;
-  }
-  .wheel-center-title {
-    font-size: 10px;
-    color: var(--text-3);
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-  .wheel-chance {
-    font-size: 28px;
-    font-weight: 600;
-    font-family: var(--mono);
-    letter-spacing: -0.02em;
-    color: var(--text);
-  }
-  .upgrade-slots {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    max-width: 360px;
-  }
-  .slot {
-    flex: 1;
-    padding: 14px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
-    text-align: center;
-  }
+    transition: background .4s; -webkit-mask: radial-gradient(circle, transparent 0 82px, #000 82px 100px);
+    mask: radial-gradient(circle, transparent 0 82px, #000 82px 100px); }
+  .arrow { position: absolute; top: 50%; left: 50%; width: 0; height: 0;
+    margin-left: -6px; margin-top: -98px; border-left: 6px solid transparent;
+    border-right: 6px solid transparent; border-bottom: 11px solid var(--text);
+    transform-origin: 50% 98px; z-index: 5; transition: transform 4s cubic-bezier(.2,.9,.3,1.05); }
+  .wheel-center { position: relative; z-index: 2; width: 150px; height: 150px;
+    background: var(--surface-2); border-radius: 50%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; border: 1px solid var(--line); gap: 4px; }
+  .wheel-center-title { font-size: 10px; color: var(--text-3); font-weight: 600;
+    letter-spacing: .12em; text-transform: uppercase; }
+  .wheel-chance { font-size: 28px; font-weight: 600; font-family: var(--mono);
+    letter-spacing: -0.02em; color: var(--text); }
+  .upgrade-slots { display: flex; align-items: center; justify-content: center;
+    gap: 10px; width: 100%; max-width: 360px; }
+  .slot { flex: 1; padding: 14px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); display: flex; flex-direction: column; align-items: center;
+    gap: 4px; cursor: pointer; transition: background .15s, border-color .15s; text-align: center; }
   .slot:hover { background: var(--surface-2); }
   .slot.filled { border-color: var(--accent); background: var(--surface-2); }
   .slot-name { font-size: 12px; font-weight: 600; color: var(--text); }
   .slot:not(.filled) .slot-name { color: var(--text-3); }
-  .slot-price {
-    font-size: 11px;
-    color: var(--text-3);
-    font-weight: 500;
-    font-family: var(--mono);
-    display: flex;
-    align-items: center;
-    gap: 3px;
-  }
+  .slot-price { font-size: 11px; color: var(--text-3); font-weight: 500;
+    font-family: var(--mono); display: flex; align-items: center; gap: 3px; }
   .slot.filled .slot-price { color: var(--accent); }
   .slot-price .coin-icon { width: 10px; height: 10px; border-radius: 3px; }
   .slot-price .coin-icon svg { width: 7px; height: 7px; }
   .upgrade-arrow-icon { color: var(--text-3); display: flex; }
   .upgrade-arrow-icon svg { width: 16px; height: 16px; }
 
-  .multipliers-row {
-    display: flex;
-    gap: 6px;
-    width: 100%;
-    max-width: 360px;
-  }
-  .mult-btn {
-    flex: 1;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    color: var(--text-2);
-    padding: 10px 0;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    font-family: var(--mono);
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
+  .multipliers-row { display: flex; gap: 6px; width: 100%; max-width: 360px; }
+  .mult-btn { flex: 1; background: var(--surface); border: 1px solid var(--line);
+    color: var(--text-2); padding: 10px 0; border-radius: 8px; font-size: 12px;
+    font-weight: 600; font-family: var(--mono); cursor: pointer; transition: all .15s; }
   .mult-btn:hover { background: var(--surface-2); color: var(--text); }
-  .mult-btn.active {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-  }
-  .target-info {
-    font-size: 11px;
-    color: var(--text-3);
-    text-align: center;
-    height: 16px;
-    font-weight: 500;
-    font-family: var(--mono);
-  }
+  .mult-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .target-info { font-size: 11px; color: var(--text-3); text-align: center;
+    height: 16px; font-weight: 500; font-family: var(--mono); }
   .target-info span { color: var(--text); font-weight: 600; }
-  .btn-upgrade-action {
-    width: 100%;
-    max-width: 360px;
-    padding: 14px;
-    border-radius: 10px;
-    background: var(--accent);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    border: none;
-    transition: background 0.15s ease, transform 0.1s ease;
-    letter-spacing: 0.02em;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    font-family: inherit;
-  }
-  .btn-upgrade-action:hover:not(:disabled) { background: var(--accent-hover); }
-  .btn-upgrade-action:active:not(:disabled) { transform: scale(0.99); }
-  .btn-upgrade-action:disabled {
-    background: var(--surface-3);
-    color: var(--text-3);
-    cursor: not-allowed;
-  }
-  .btn-upgrade-action .coin-icon { width: 14px; height: 14px; border-radius: 4px; background: rgba(255,255,255,0.2); border: none; color: #fff; }
-  .btn-upgrade-action .coin-icon svg { width: 9px; height: 9px; }
-
-  .opening-screen {
-    position: fixed;
-    inset: 0;
-    background: var(--bg);
-    z-index: 300;
-    display: none;
-    flex-direction: column;
-    overflow-y: auto;
-  }
-  .opening-screen.active { display: flex; }
-  .op-top-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--line);
-    background: rgba(10, 10, 12, 0.9);
-    backdrop-filter: blur(12px);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-  .opening-title {
-    padding: 32px 20px 8px;
-    text-align: center;
-  }
-  .opening-title h1 {
-    font-size: 24px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: var(--text);
-    margin-bottom: 4px;
-  }
-  .opening-title p {
-    font-size: 12px;
-    color: var(--text-3);
-    font-weight: 500;
-  }
-
-  .roulette-wrapper { padding: 16px 0 24px; }
-  .roulette-area {
-    position: relative;
-    width: 100%;
-    height: 140px;
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-    background: var(--surface);
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-  }
-  .roulette-selector {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 96px;
-    height: 116px;
-    border: 1px solid var(--accent);
-    border-radius: 10px;
-    z-index: 10;
-    background: rgba(79, 140, 255, 0.04);
-  }
-  .roulette-track {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    height: 100%;
-    position: relative;
-    z-index: 1;
-  }
-  .roulette-item {
-    width: 90px;
-    height: 104px;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    padding: 8px;
-    gap: 6px;
-    text-align: center;
-  }
-  .roulette-item-icon {
-    width: 34px;
-    height: 34px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-3);
-  }
-  .roulette-item-icon svg { width: 26px; height: 26px; }
-  .roulette-item-icon img { width: 100%; height: 100%; object-fit: contain; }
-  .roulette-item-name {
-    font-size: 10px;
-    font-weight: 500;
-    color: var(--text);
-    line-height: 1.2;
-    overflow: hidden;
-    height: 24px;
-  }
-
-  .drop-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-  }
-  .drop-card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 8px 6px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    text-align: center;
-  }
-  .drop-card-icon {
-    width: 100%;
-    aspect-ratio: 1;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-3);
-    overflow: hidden;
-  }
-  .drop-card-icon svg { width: 18px; height: 18px; }
-  .drop-card-icon img { width: 100%; height: 100%; object-fit: contain; }
-  .drop-card-name {
-    font-size: 9px;
-    font-weight: 500;
-    color: var(--text);
-    line-height: 1.15;
-    height: 22px;
-    overflow: hidden;
-    width: 100%;
-    word-break: break-word;
-  }
-  .drop-card-price {
-    font-size: 10px;
-    font-weight: 600;
-    font-family: var(--mono);
-    color: var(--text-2);
-    display: flex;
-    align-items: center;
-    gap: 2px;
-  }
-  .drop-card-price .gram-inline { width: 9px; height: 9px; }
-
-  .rarity-bar {
-    width: 100%;
-    height: 2px;
-    border-radius: 1px;
-    background: currentColor;
-  }
-  .rarity-common { color: var(--r-common); background: var(--r-common); }
-  .rarity-uncommon { color: var(--r-uncommon); background: var(--r-uncommon); }
-  .rarity-rare { color: var(--r-rare); background: var(--r-rare); }
-  .rarity-epic { color: var(--r-epic); background: var(--r-epic); }
-  .rarity-legendary { color: var(--r-legendary); background: var(--r-legendary); }
-
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.8);
-    backdrop-filter: blur(6px);
-    z-index: 500;
-    display: none;
-    align-items: flex-end;
-  }
-  .modal-overlay.active { display: flex; }
-  .modal-window {
-    width: 100%;
-    max-height: 88vh;
-    background: var(--surface);
-    border-top: 1px solid var(--line);
-    border-top-left-radius: var(--radius-lg);
-    border-top-right-radius: var(--radius-lg);
-    display: flex;
-    flex-direction: column;
-    animation: slideUp 0.25s ease;
-  }
-  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-  .modal-header {
-    padding: 18px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid var(--line);
-    font-weight: 600;
-    font-size: 15px;
-  }
-  .modal-close {
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    color: var(--text-2);
-    padding: 6px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 500;
-    font-size: 12px;
-    font-family: inherit;
-    transition: background 0.15s ease;
-  }
-  .modal-close:hover { background: var(--surface-3); color: var(--text); }
-  .modal-body { padding: 18px; overflow-y: auto; flex: 1; }
-
-  .inventory-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-  .inv-item {
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    padding: 12px 8px;
-    text-align: center;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    transition: background 0.15s ease, border-color 0.15s ease;
-    position: relative;
-  }
-  .inv-item:hover { background: var(--surface-3); border-color: var(--line-strong); }
-  .inv-item-icon {
-    width: 100%;
-    aspect-ratio: 1;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-3);
-    overflow: hidden;
-  }
-  .inv-item-icon svg { width: 22px; height: 22px; }
-  .inv-item-icon img { width: 100%; height: 100%; object-fit: contain; }
-  .inv-name {
-    font-size: 10px;
-    font-weight: 500;
-    color: var(--text);
-    line-height: 1.25;
-    height: 24px;
-    overflow: hidden;
-  }
-  .inv-price {
-    font-size: 11px;
-    color: var(--text-2);
-    font-weight: 600;
-    font-family: var(--mono);
-    display: flex;
-    align-items: center;
-    gap: 3px;
-  }
-  .inv-price .coin-icon { width: 10px; height: 10px; border-radius: 3px; }
-  .inv-price .coin-icon svg { width: 7px; height: 7px; }
-  .inv-count {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    background: var(--surface-3);
-    border: 1px solid var(--line-strong);
-    color: var(--text);
-    font-size: 9px;
-    font-weight: 600;
-    padding: 2px 6px;
-    border-radius: 6px;
-    font-family: var(--mono);
-  }
-  .empty-inventory {
-    text-align: center;
-    color: var(--text-3);
-    font-size: 13px;
-    padding: 40px 20px;
-    font-weight: 500;
-  }
-
-  .sell-btn {
-    width: 100%;
-    background: transparent;
-    border: 1px solid var(--line-strong);
-    color: var(--text-2);
-    padding: 5px 0;
-    border-radius: 6px;
-    font-size: 10px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    font-family: inherit;
-  }
-  .sell-btn:hover { background: var(--win); border-color: var(--win); color: #000; }
-
-  .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .shop-item {
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 16px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
-    position: relative;
-  }
-  .shop-item:hover { background: var(--surface-3); border-color: var(--line-strong); }
-  .shop-amount {
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--text);
-    font-family: var(--mono);
-    letter-spacing: -0.02em;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .shop-amount .coin-icon { width: 16px; height: 16px; border-radius: 5px; }
-  .shop-amount .coin-icon svg { width: 10px; height: 10px; }
-  .shop-label {
-    font-size: 10px;
-    color: var(--text-3);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-  .shop-price {
-    background: var(--bg);
-    border: 1px solid var(--line);
-    color: var(--text);
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    font-family: var(--mono);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    align-self: flex-start;
-    margin-top: 4px;
-  }
-  .shop-bonus {
-    color: var(--win);
-    font-size: 10px;
-    font-weight: 600;
-    position: absolute;
-    top: 12px;
-    right: 12px;
-  }
-  .top-badge {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    background: var(--accent);
-    color: #fff;
-    font-size: 9px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 4px;
-    letter-spacing: 0.06em;
-  }
-
-  .toast {
-    position: fixed;
-    top: 74px;
-    left: 50%;
-    transform: translateX(-50%) translateY(-12px);
-    background: var(--surface-2);
-    border: 1px solid var(--line-strong);
-    color: var(--text);
-    padding: 10px 18px;
-    border-radius: 10px;
-    font-weight: 500;
-    font-size: 12px;
-    z-index: 1000;
-    opacity: 0;
-    pointer-events: none;
-    transition: all 0.25s ease;
-    font-family: var(--mono);
-  }
-  .toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  .ios-pill-bar {
-    position: fixed;
-    bottom: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: calc(100% - 32px);
-    max-width: 420px;
-    height: 60px;
-    background: rgba(18, 18, 22, 0.9);
-    backdrop-filter: blur(20px) saturate(1.5);
-    -webkit-backdrop-filter: blur(20px) saturate(1.5);
-    border: 1px solid var(--line);
-    border-radius: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    padding: 0 6px;
-    z-index: 100;
-    overflow: hidden;
-    transition: opacity 0.25s ease, transform 0.25s ease;
-  }
-  .pill-item {
-    position: relative;
-    z-index: 2;
-    flex: 1;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    font-size: 9px;
-    font-weight: 600;
-    color: var(--text-3);
-    cursor: pointer;
-    background: transparent;
-    border: none;
-    transition: color 0.2s ease;
-    user-select: none;
-    font-family: inherit;
-    letter-spacing: 0.02em;
-  }
-  .pill-item.active { color: var(--text); }
-  .pill-item .pi-icon {
-    font-size: 0;
-    transition: transform 0.25s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .pill-item .pi-icon svg { width: 20px; height: 20px; stroke-width: 1.8; }
-  .pill-item.active .pi-icon { transform: translateY(-1px); }
-  .ios-pill-thumb {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--accent);
-    transform: translateY(-50%);
-    transition: left 0.35s cubic-bezier(0.25, 0.9, 0.3, 1.1);
-    z-index: 1;
-    pointer-events: none;
-    opacity: 0.15;
-  }
-  body.screen-open .ios-pill-bar {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateX(-50%) translateY(20px);
-  }
-
-  .win-modal-inner {
-    background: var(--surface);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-lg);
-    padding: 32px 28px;
-    text-align: center;
-    max-width: 88%;
-    animation: popIn 0.3s ease;
-  }
-  @keyframes popIn {
-    from { transform: scale(0.95); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-  }
-  .win-name {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--text);
-    margin-bottom: 8px;
-    letter-spacing: -0.01em;
-  }
-  .win-price {
-    font-size: 15px;
-    color: var(--text-2);
-    font-weight: 500;
-    font-family: var(--mono);
-    margin-bottom: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-  }
-  .win-price .coin-icon { width: 14px; height: 14px; border-radius: 4px; }
-  .win-price .coin-icon svg { width: 9px; height: 9px; }
-  .win-btn {
-    width: 100%;
-    background: var(--accent);
-    color: #fff;
-    border: none;
-    padding: 12px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    letter-spacing: 0.02em;
-    font-family: inherit;
-    transition: background 0.15s ease;
-  }
-  .win-btn:hover { background: var(--accent-hover); }
-
-  .gram-inline {
-    display: inline-flex;
-    width: 12px;
-    height: 12px;
-    vertical-align: middle;
-    margin: 0 1px;
-  }
-  .gram-inline svg { width: 100%; height: 100%; }
-</style>
-</head>
-<body>
-
-  <canvas id="snowCanvas"></canvas>
-
-  <div class="header">
-    <div class="logo">
-      <span class="logo-mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2L3 7v10l9 5 9-5V7z"/>
-        </svg>
-      </span>
-      <span class="logo-text"><b>Bomj</b> Gifts</span>
-    </div>
-    <div class="balances">
-      <div class="pill"><div class="coin-icon" data-coin></div><span id="balanceGram">0</span></div>
-      <button class="pill pill-accent" onclick="openShopModal()">Пополнить</button>
-    </div>
-  </div>
-
-  <div class="live-feed" id="liveFeed"></div>
-
-  <div class="content">
-
-    <div class="tab-page active" id="tab-games">
-      <div class="page-head">
-        <div class="page-title">Игры</div>
-        <div class="page-sub">4 режима</div>
-      </div>
-      <div class="games-list">
-        <div class="game-card" onclick="openGame('upgrade')">
-          <div class="game-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
-          </div>
-          <div class="game-name">Апгрейд</div>
-          <div class="game-desc">Улучшай предметы</div>
-        </div>
-        <div class="game-card" onclick="openGame('mines')">
-          <div class="game-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
-          </div>
-          <div class="game-name">Мины</div>
-          <div class="game-desc">Ищи алмазы</div>
-        </div>
-        <div class="game-card" onclick="openGame('rocket')">
-          <div class="game-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2s6 5 6 12l-3 3-6 0-3-3c0-7 6-12 6-12z"/><circle cx="12" cy="9" r="1.5"/><path d="M6 14l-2 2v3l3-1M18 14l2 2v3l-3-1"/></svg>
-          </div>
-          <div class="game-name">Ракетка</div>
-          <div class="game-desc">Лети к луне</div>
-        </div>
-        <div class="game-card" onclick="openGame('plinko')">
-          <div class="game-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v6M8 11h8M5 15h14M8 19h8"/><circle cx="12" cy="3" r="1"/></svg>
-          </div>
-          <div class="game-name">Плинко</div>
-          <div class="game-desc">Падающий шарик</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="tab-page" id="tab-cases">
-      <div class="page-head">
-        <div class="page-title">Кейсы</div>
-        <div class="page-sub">4 кейса</div>
-      </div>
-      <div class="cases-grid" id="casesGrid"></div>
-    </div>
-
-    <div class="tab-page" id="tab-profile">
-      <div class="profile-card">
-        <div class="profile-avatar" id="profileAvatar"></div>
-        <div class="profile-name" id="profileName">@username</div>
-        <div class="profile-balance-label">Баланс</div>
-        <div class="profile-balance"><div class="coin-icon" data-coin></div><span id="profileBalanceGram">0</span></div>
-        <div class="profile-actions">
-          <button class="btn-action primary" onclick="openShopModal()">Пополнить</button>
-          <button class="btn-action">Вывести</button>
-        </div>
-        <div class="rank-section">
-          <div class="rank-header">
-            <div class="rank-title" id="rankCurrentTitle">Картонный бомж</div>
-            <div class="rank-next" id="rankNextTitle">→ Металлический</div>
-          </div>
-          <div class="progress-bg"><div class="progress-fill" id="rankProgress"></div></div>
-          <div class="rank-meta">
-            <span id="rankProgressText">0 / 100 G</span>
-            <span id="rankNextText">еще 100 G</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="profile-section-box">
-        <div class="section-header">
-          <div class="section-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
-            Промокод
-          </div>
-        </div>
-        <div class="promo-input-row">
-          <input type="text" class="promo-input" placeholder="Введите код">
-          <button class="promo-btn">Активировать</button>
-        </div>
-      </div>
-
-      <div class="profile-section-box">
-        <div class="section-header">
-          <div class="section-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3-4h12l3 4v13a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M3 7h18M8 11h8"/></svg>
-            Инвентарь
-          </div>
-          <div class="section-link" onclick="openModal('from')">Все</div>
-        </div>
-        <div class="inventory-scroll" id="profileInventoryScroll"></div>
-      </div>
-
-      <div class="profile-section-box">
-        <div class="section-header">
-          <div class="section-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
-            Статистика
-          </div>
-        </div>
-        <div class="best-win-card">
-          <div class="best-win-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>
-          </div>
-          <div class="best-win-info">
-            <div class="best-win-title">Лучший выигрыш</div>
-            <div class="best-win-value"><span id="statBestWin">0</span><div class="coin-icon" data-coin></div></div>
-            <div class="best-win-desc" id="statBestGame">Нет игр</div>
-          </div>
-        </div>
-        <div class="stats-grid" style="margin-top:8px;">
-          <div class="stat-card">
-            <div class="stat-title">Оборот</div>
-            <div class="stat-value"><span id="statTurnover">0</span><div class="coin-icon" data-coin></div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-title">Игр сыграно</div>
-            <div class="stat-value" id="statGamesPlayed">0</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-title">Выигрышей</div>
-            <div class="stat-value" id="statWins">0</div>
-            <div class="stat-sub" id="statWinrate">0% раундов</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-title">Любимая игра</div>
-            <div class="stat-value" style="font-size:14px;" id="statFavoriteGame">Нет игр</div>
-            <div class="stat-sub" id="statFavoritePercent">0% ставок</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="profile-section-box">
-        <div class="settings-list">
-          <div class="setting-row" onclick="alert('Честная игра')">
-            <div class="setting-text">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>
-              Честная игра
-            </div>
-            <div class="setting-chevron">›</div>
-          </div>
-          <div class="setting-row" onclick="alert('Поддержка: @bomj_support')">
-            <div class="setting-text">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-              Поддержка
-            </div>
-            <div class="setting-chevron">›</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <div class="ios-pill-bar" id="iosPillBar">
-    <div class="ios-pill-thumb" id="iosPillThumb"></div>
-    <button class="pill-item active" data-tab="games" onclick="switchTab('games', this)">
-      <div class="pi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 12h4M9 10v4M15 11v.01M17 13v.01"/></svg></div>
-      Игры
-    </button>
-    <button class="pill-item" data-tab="cases" onclick="switchTab('cases', this)">
-      <div class="pi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3-4h12l3 4v13a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M3 7h18M8 11h8"/></svg></div>
-      Кейсы
-    </button>
-    <button class="pill-item" data-tab="profile" onclick="switchTab('profile', this)">
-      <div class="pi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></div>
-      Профиль
-    </button>
-  </div>
-
-  <div class="game-screen" id="screen-upgrade">
-    <div class="game-top-bar">
-      <button class="game-back-btn" onclick="closeGame('upgrade')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-        Назад
-      </button>
-      <div class="game-title">Апгрейд</div>
-      <div style="width:70px;"></div>
-    </div>
-    <div class="upgrade-container">
-      <div class="wheel-wrapper" id="wheelWrapper">
-        <div class="wheel-bg" id="wheelBg"></div>
-        <div class="arrow" id="arrow"></div>
-        <div class="wheel-center">
-          <div class="wheel-center-title">Шанс</div>
-          <div class="wheel-chance" id="upgradeChance">0%</div>
-        </div>
-      </div>
-      <div class="upgrade-slots">
-        <div class="slot" id="slotFrom" onclick="openModal('from')">
-          <div class="slot-name">Выбрать</div>
-          <div class="slot-price">предмет</div>
-        </div>
-        <div class="upgrade-arrow-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </div>
-        <div class="slot" id="slotTo" onclick="openModal('to')">
-          <div class="slot-name">Цель</div>
-          <div class="slot-price">предмет</div>
-        </div>
-      </div>
-      <div class="multipliers-row">
-        <button class="mult-btn" onclick="setMultiplier(1.5, this)">×1.5</button>
-        <button class="mult-btn" onclick="setMultiplier(2, this)">×2</button>
-        <button class="mult-btn" onclick="setMultiplier(3, this)">×3</button>
-      </div>
-      <div class="target-info" id="targetInfo"></div>
-      <button class="btn-upgrade-action" id="btnUpgrade" onclick="runUpgrade()" disabled>Апгрейд</button>
-    </div>
-  </div>
-
-  <div class="game-screen" id="screen-mines">
-    <div class="game-top-bar">
-      <button class="game-back-btn" onclick="closeGame('mines')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg> Назад</button>
-      <div class="game-title">Мины</div>
-      <div style="width:70px;"></div>
-    </div>
-    <div style="padding:60px 20px; text-align:center; color:var(--text-3); font-size:13px;">В разработке</div>
-  </div>
-  <div class="game-screen" id="screen-rocket">
-    <div class="game-top-bar">
-      <button class="game-back-btn" onclick="closeGame('rocket')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg> Назад</button>
-      <div class="game-title">Ракетка</div>
-      <div style="width:70px;"></div>
-    </div>
-    <div style="padding:60px 20px; text-align:center; color:var(--text-3); font-size:13px;">В разработке</div>
-  </div>
-  <div class="game-screen" id="screen-plinko">
-    <div class="game-top-bar">
-      <button class="game-back-btn" onclick="closeGame('plinko')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg> Назад</button>
-      <div class="game-title">Плинко</div>
-      <div style="width:70px;"></div>
-    </div>
-    <div style="padding:60px 20px; text-align:center; color:var(--text-3); font-size:13px;">В разработке</div>
-  </div>
-
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal-window">
-      <div class="modal-header">
-        <span id="modalTitle">Инвентарь</span>
-        <button class="modal-close" onclick="closeModal()">Закрыть</button>
-      </div>
-      <div class="modal-body">
-        <div class="inventory-grid" id="modalGrid"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="shopModal">
-    <div class="modal-window">
-      <div class="modal-header">
-        <span>Пополнение</span>
-        <button class="modal-close" onclick="closeShopModal()">Закрыть</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size:12px; color:var(--text-3); text-align:center; margin-bottom:16px;">Оплата через Telegram Stars</p>
-        <div class="shop-grid">
-          <div class="shop-item" onclick="buyPackage(1000, 50)">
-            <div class="shop-amount"><div class="coin-icon" data-coin></div>1 000</div>
-            <div class="shop-label">Грамы</div>
-            <div class="shop-price">50 ⭐</div>
-          </div>
-          <div class="shop-item" onclick="buyPackage(3000, 130)">
-            <div class="shop-amount"><div class="coin-icon" data-coin></div>3 000</div>
-            <div class="shop-label">Грамы</div>
-            <div class="shop-price">130 ⭐</div>
-          </div>
-          <div class="shop-item" onclick="buyPackage(7000, 250)">
-            <div class="top-badge">TOP</div>
-            <div class="shop-amount"><div class="coin-icon" data-coin></div>7 000</div>
-            <div class="shop-label">Грамы</div>
-            <div class="shop-price">250 ⭐</div>
-          </div>
-          <div class="shop-item" onclick="buyPackage(15000, 500)">
-            <div class="shop-bonus">+25%</div>
-            <div class="shop-amount"><div class="coin-icon" data-coin></div>15 000</div>
-            <div class="shop-label">Грамы</div>
-            <div class="shop-price">500 ⭐</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="opening-screen" id="openingScreen">
-    <div class="op-top-bar">
-      <button class="game-back-btn" onclick="closeCaseScreen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg> Назад</button>
-      <div class="pill"><div class="coin-icon" data-coin></div><span id="opBalance">0</span></div>
-    </div>
-    <div class="opening-title">
-      <h1 id="openingCaseName">Кейс</h1>
-      <p>Прокрутите и получите предмет</p>
-    </div>
-    <div class="roulette-wrapper">
-      <div class="roulette-area" id="rouletteArea">
-        <div class="roulette-selector"></div>
-        <div class="roulette-track" id="rouletteTrack"></div>
-      </div>
-    </div>
-    <div style="padding: 0 20px 20px;">
-      <button class="btn-upgrade-action" id="btnOpenCase" onclick="runCaseOpening()" style="width:100%; max-width:none;">
-        Открыть за <span id="casePrice">0</span> <span class="gram-inline" data-coin></span>
-      </button>
-    </div>
-    <div style="padding: 0 20px 60px;">
-      <div style="font-size:12px; color:var(--text-3); font-weight:600; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px;">Возможные дропы</div>
-      <div class="drop-grid" id="dropGrid"></div>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="winModal" style="align-items:center; justify-content:center;">
-    <div class="win-modal-inner">
-      <div class="win-name" id="winName">Предмет</div>
-      <div class="win-price" id="winPrice">0</div>
-      <button class="win-btn" id="winModalBtn" onclick="document.getElementById('winModal').classList.remove('active')">ЗАБРАТЬ</button>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-<script>
-  var GRAM_SVG = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-    '<path d="M12 1.5L3.5 7.5V16.5L12 22.5L20.5 16.5V7.5L12 1.5Z" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>' +
-    '<path d="M12 5.5L7 9V15L12 18.5L17 15V9L12 5.5Z" fill="currentColor" opacity="0.35"/>' +
-    '<path d="M12 9L9.5 10.8V13.2L12 15L14.5 13.2V10.8L12 9Z" fill="currentColor" opacity="0.75"/>' +
-    '</svg>';
-
-  var ITEM_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>';
-
-  var FRAGMENT_IMAGES = {
-    "Подарок":          "https://nft.fragment.com/gift/gift-1.medium.jpg",
-    "Шампанское":       "https://nft.fragment.com/gift/champagne-1.medium.jpg",
-    "Торт":             "https://nft.fragment.com/gift/cake-1.medium.jpg",
-    "Мишка":            "https://nft.fragment.com/gift/teddybear-1.medium.jpg",
-    "Snow Mittens":     "https://nft.fragment.com/gift/snowmittens-1.medium.jpg",
-    "Santa Hat":        "https://nft.fragment.com/gift/santahat-1.medium.jpg",
-    "Ginger Cookie":    "https://nft.fragment.com/gift/gingercookie-1.medium.jpg",
-    "Jolly Chimp":      "https://nft.fragment.com/gift/jollychimp-1.medium.jpg",
-    "Easter Egg":       "https://nft.fragment.com/gift/easteregg-1.medium.jpg",
-    "Happy Brownie":    "https://nft.fragment.com/gift/happybrownie-1.medium.jpg",
-    "Victory Medal":    "https://nft.fragment.com/gift/victorymedal-1.medium.jpg",
-    "Spring Basket":    "https://nft.fragment.com/gift/springbasket-1.medium.jpg",
-    "Liberty Figure":   "https://nft.fragment.com/gift/libertyfigure-1.medium.jpg",
-    "Myth Mask":        "https://nft.fragment.com/gift/mythmask-1.medium.jpg",
-    "Snoop Cigar":      "https://nft.fragment.com/gift/snoopcigar-1.medium.jpg",
-    "Toy Bear":         "https://nft.fragment.com/gift/toybear-1.medium.jpg",
-    "Diamond Ring":     "https://nft.fragment.com/gift/diamondring-1.medium.jpg",
-    "Bonded Ring":      "https://nft.fragment.com/gift/bondedring-1.medium.jpg",
-    "Artisan Brick":    "https://nft.fragment.com/gift/artisanbrick-1.medium.jpg",
-    "Cupid Charm":      "https://nft.fragment.com/gift/cupidcharm-1.medium.jpg",
-    "Swiss Watch":      "https://nft.fragment.com/gift/swisswatch-1.medium.jpg",
-    "Low Rider":        "https://nft.fragment.com/gift/lowrider-1.medium.jpg",
-    "Mini Oscar":       "https://nft.fragment.com/gift/minioscar-1.medium.jpg",
-    "Mighty Arm":       "https://nft.fragment.com/gift/mightyarm-1.medium.jpg",
-    "Scared Cat":       "https://nft.fragment.com/gift/scaredcat-1.medium.jpg",
-    "Durov's Cap":      "https://nft.fragment.com/gift/durovscap-1.medium.jpg",
-    "Resistance Dog":   "https://nft.fragment.com/gift/resistancedog-1.medium.jpg",
-    "Heart Locket":     "https://nft.fragment.com/gift/heartlocket-1.medium.jpg",
-    "Algorithm Cup":    "https://nft.fragment.com/gift/algorithmcup-1.medium.jpg",
-    "Plush Pepe":       "https://nft.fragment.com/gift/plushpepe-1.medium.jpg"
-  };
-
-  function getItemIcon(item) {
-    var url = FRAGMENT_IMAGES[item.name];
-    if (url) {
-      var fallback = ITEM_ICON_SVG.replace(/"/g, '&quot;');
-      return '<img src="' + url + '" alt="' + item.name + '" loading="lazy" ' +
-             'onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'' + fallback + '\';">';
-    }
-    return ITEM_ICON_SVG;
-  }
-
-  function injectGramIcons() {
-    document.querySelectorAll('[data-coin]').forEach(function(el){
-      if (!el.querySelector('svg')) el.innerHTML = GRAM_SVG;
-    });
-  }
-  function gramIcon(size) {
-    var s = size || 12;
-    return '<span class="gram-inline" style="width:'+s+'px;height:'+s+'px;">'+GRAM_SVG+'</span>';
-  }
-
-  var tgUser = null;
-  (function initTelegramUser() {
-    try {
-      var tg = window.Telegram && window.Telegram.WebApp;
-      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) tgUser = tg.initDataUnsafe.user;
-      if (tg && tg.ready) tg.ready();
-      if (tg && tg.expand) tg.expand();
-    } catch(e) {}
-    if (!tgUser) tgUser = { id: 'local', first_name: 'Гость', username: 'username', photo_url: null };
-    var nameEl = document.getElementById('profileName');
-    var avatarEl = document.getElementById('profileAvatar');
-    var displayName = tgUser.username ? '@' + tgUser.username : (tgUser.first_name || 'Гость');
-    if (nameEl) nameEl.innerText = displayName;
-    if (avatarEl) {
-      if (tgUser.photo_url) {
-        avatarEl.innerHTML = '<img src="' + tgUser.photo_url + '" alt="avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">';
-      } else {
-        avatarEl.innerText = (tgUser.first_name || 'Г')[0].toUpperCase();
-      }
-    }
-  })();
-
-  var STORAGE_KEY = 'bomj_gifts_v3';
-  var DEFAULT_STATE = { gram: 21337, totalBets: 0, gamesPlayed: 0, wins: 0, bestWin: 0, bestGame: 'Нет игр' };
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        userId: tgUser ? tgUser.id : 'local',
-        state: state,
-        inventory: inventory
-      }));
-    } catch(e) {}
-  }
-  function loadState() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      var data = JSON.parse(raw);
-      if (data.userId && tgUser && data.userId !== tgUser.id && tgUser.id !== 'local') return;
-      if (data.state) {
-        state.gram = data.state.gram != null ? data.state.gram : DEFAULT_STATE.gram;
-        state.totalBets = data.state.totalBets || 0;
-        state.gamesPlayed = data.state.gamesPlayed || 0;
-        state.wins = data.state.wins || 0;
-        state.bestWin = data.state.bestWin || 0;
-        state.bestGame = data.state.bestGame || 'Нет игр';
-      }
-      if (Array.isArray(data.inventory)) inventory = data.inventory;
-    } catch(e) {}
-  }
-
-  (function initSnow() {
-    var canvas = document.getElementById('snowCanvas');
-    var ctx = canvas.getContext('2d');
-    var W, H, flakes = [], maxFlakes = 70;
-    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
-    window.addEventListener('resize', resize); resize();
-    for (var i = 0; i < maxFlakes; i++) {
-      flakes.push({
-        x: Math.random() * W, y: Math.random() * H,
-        r: 0.5 + Math.random() * 1.4,
-        speedY: 0.2 + Math.random() * 0.7,
-        speedX: (Math.random() - 0.5) * 0.4,
-        alpha: 0.15 + Math.random() * 0.35,
-        wobble: Math.random() * Math.PI * 2,
-        wobbleSpeed: 0.004 + Math.random() * 0.01
-      });
-    }
-    var last = performance.now();
-    function draw(now) {
-      var delta = Math.min(50, now - last) / 16.67; last = now;
-      ctx.clearRect(0, 0, W, H);
-      flakes.forEach(function(f) {
-        f.y += f.speedY * delta;
-        f.wobble += f.wobbleSpeed * delta;
-        f.x += f.speedX * delta + Math.sin(f.wobble) * 0.15 * delta;
-        if (f.y - f.r > H) { f.y = -f.r; f.x = Math.random() * W; }
-        if (f.x < -5) f.x = W + 5;
-        if (f.x > W + 5) f.x = -5;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
-        ctx.fill();
-      });
-      requestAnimationFrame(draw);
-    }
-    requestAnimationFrame(draw);
-  })();
-
-  var state = Object.assign({}, DEFAULT_STATE);
-  var inventory = [];
-  var currentCase = null;
-  var isOpening = false;
-  var upgradeFrom = null, upgradeTo = null, modalMode = 'from', currentMultiplier = null;
-  var isUpgrading = false;
-
-  loadState();
-
-  var RANKS = [
-    { name: "Картонный бомж", req: 0 },
-    { name: "Металлический бомж", req: 100 },
-    { name: "Стеклянный бомж", req: 500 },
-    { name: "Деревянный бомж", req: 1500 },
-    { name: "Бронзовый бомж", req: 5000 },
-    { name: "Серебряный бомж", req: 15000 },
-    { name: "Золотой бомж", req: 50000 },
-    { name: "Платиновый бомж", req: 150000 },
-    { name: "Бриллиантовый бомж", req: 500000 },
-    { name: "Бомж-Магнат", req: 1000000 }
-  ];
-  var RARITY_NAMES = { common: "Обычный", uncommon: "Необычный", rare: "Редкий", epic: "Эпический", legendary: "Легендарный" };
-
-  var ITEMS_DB = [
-    { name: "Подарок", price: 1, rarity: "common" },
-    { name: "Шампанское", price: 2, rarity: "common" },
-    { name: "Торт", price: 2, rarity: "common" },
-    { name: "Мишка", price: 1, rarity: "common" },
-    { name: "Snow Mittens", price: 10, rarity: "common" },
-    { name: "Santa Hat", price: 12, rarity: "common" },
-    { name: "Ginger Cookie", price: 9, rarity: "common" },
-    { name: "Jolly Chimp", price: 15, rarity: "common" },
-    { name: "Easter Egg", price: 6, rarity: "common" },
-    { name: "Happy Brownie", price: 6, rarity: "common" },
-    { name: "Victory Medal", price: 6, rarity: "common" },
-    { name: "Spring Basket", price: 7, rarity: "common" },
-    { name: "Liberty Figure", price: 8, rarity: "common" },
-    { name: "Myth Mask", price: 12, rarity: "uncommon" },
-    { name: "Snoop Cigar", price: 18, rarity: "uncommon" },
-    { name: "Toy Bear", price: 27, rarity: "uncommon" },
-    { name: "Diamond Ring", price: 45, rarity: "uncommon" },
-    { name: "Bonded Ring", price: 55, rarity: "rare" },
-    { name: "Artisan Brick", price: 85, rarity: "rare" },
-    { name: "Cupid Charm", price: 29, rarity: "uncommon" },
-    { name: "Swiss Watch", price: 76, rarity: "rare" },
-    { name: "Low Rider", price: 63, rarity: "rare" },
-    { name: "Mini Oscar", price: 120, rarity: "epic" },
-    { name: "Mighty Arm", price: 150, rarity: "epic" },
-    { name: "Scared Cat", price: 222, rarity: "epic" },
-    { name: "Durov's Cap", price: 450, rarity: "epic" },
-    { name: "Resistance Dog", price: 550, rarity: "legendary" },
-    { name: "Heart Locket", price: 1680, rarity: "legendary" },
-    { name: "Algorithm Cup", price: 3000, rarity: "legendary" },
-    { name: "Plush Pepe", price: 8888, rarity: "legendary" }
-  ];
-
-  function getCappedItem(item) {
-    if (item.price > 500) { var c = Object.assign({}, item); c.price = 500; return c; }
-    return item;
-  }
-
-  var CASES = [
-    { id: 'bomj', name: 'Бомжатский', price: 5, pool: { common: 95, uncommon: 4, rare: 1, epic: 0, legendary: 0 } },
-    { id: 'econom', name: 'Эконом', price: 20, pool: { common: 70, uncommon: 20, rare: 8, epic: 1, legendary: 1 } },
-    { id: 'start', name: 'Старт', price: 50, pool: { common: 60, uncommon: 25, rare: 12, epic: 2, legendary: 1 } },
-    { id: 'basic', name: 'Базовый', price: 100, pool: { common: 40, uncommon: 35, rare: 18, epic: 5, legendary: 2 } }
-  ];
-
-  function showToast(message, isWin) {
-    var toast = document.getElementById('toast');
-    toast.innerText = message;
-    toast.style.borderColor = isWin ? 'var(--win)' : 'var(--line-strong)';
-    toast.classList.add('show');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(function(){ toast.classList.remove('show'); }, 2500);
-  }
-
-  function openShopModal() { document.getElementById('shopModal').classList.add('active'); }
-  function closeShopModal() { document.getElementById('shopModal').classList.remove('active'); }
-
-  function buyPackage(amount, starsPrice) {
-    state.gram += amount;
-    updateUI(); saveState();
-    closeShopModal();
-    showToast('+' + amount.toLocaleString('ru-RU') + ' G', true);
-  }
-
-  function updateUI() {
-    document.getElementById('balanceGram').innerText = state.gram.toLocaleString('ru-RU');
-    document.getElementById('opBalance').innerText = state.gram.toLocaleString('ru-RU');
-    document.getElementById('profileBalanceGram').innerText = state.gram.toLocaleString('ru-RU');
-    renderProfileInventory();
-    updateStatsUI();
-    updateRankUI();
-  }
-
-  function updateRankUI() {
-    var currentRank = RANKS[0], nextRank = RANKS[1];
-    for (var i = 0; i < RANKS.length; i++) {
-      if (state.totalBets >= RANKS[i].req) { currentRank = RANKS[i]; nextRank = RANKS[i + 1] || null; }
-    }
-    document.getElementById('rankCurrentTitle').innerText = currentRank.name;
-    if (nextRank) {
-      document.getElementById('rankNextTitle').innerText = '→ ' + nextRank.name;
-      var progress = ((state.totalBets - currentRank.req) / (nextRank.req - currentRank.req)) * 100;
-      document.getElementById('rankProgress').style.width = Math.min(progress, 100) + '%';
-      document.getElementById('rankProgressText').innerText = state.totalBets.toLocaleString('ru-RU') + ' / ' + nextRank.req.toLocaleString('ru-RU') + ' G';
-      document.getElementById('rankNextText').innerText = 'еще ' + (nextRank.req - state.totalBets).toLocaleString('ru-RU') + ' G';
-    } else {
-      document.getElementById('rankNextTitle').innerText = 'Максимальный ранг';
-      document.getElementById('rankProgress').style.width = '100%';
-      document.getElementById('rankProgressText').innerText = state.totalBets.toLocaleString('ru-RU') + ' G';
-      document.getElementById('rankNextText').innerText = 'Максимум';
-    }
-  }
-
-  function updateStatsUI() {
-    document.getElementById('statTurnover').innerText = state.totalBets.toLocaleString('ru-RU');
-    document.getElementById('statGamesPlayed').innerText = state.gamesPlayed;
-    document.getElementById('statWins').innerText = state.wins;
-    var winrate = state.gamesPlayed > 0 ? Math.round((state.wins / state.gamesPlayed) * 100) : 0;
-    document.getElementById('statWinrate').innerText = winrate + '% раундов';
-    document.getElementById('statBestWin').innerText = state.bestWin.toLocaleString('ru-RU');
-    document.getElementById('statBestGame').innerText = state.bestGame;
-  }
-
-  function getRarityClass(r) { return 'rarity-' + (r || 'common'); }
-
-  function renderProfileInventory() {
-    var scroll = document.getElementById('profileInventoryScroll');
-    if (inventory.length === 0) {
-      scroll.innerHTML = '<div class="empty-inv-text">Пока пусто</div>';
-      return;
-    }
-    var html = '';
-    inventory.forEach(function(item, idx) {
-      var rc = getRarityClass(item.rarity);
-      html += '<div class="inv-card" onclick="sellItemFromProfile(' + idx + ')">' +
-              '<div class="inv-card-icon">' + getItemIcon(item) + '</div>' +
-              '<div class="inv-card-name">' + item.name + '</div>' +
-              '<div class="inv-card-price">' + item.price + gramIcon(10) + '</div>' +
-              '<div class="rarity-bar ' + rc + '"></div>' +
-              '</div>';
-    });
-    scroll.innerHTML = html;
-  }
-
-  function sellItemFromProfile(idx) {
-    var item = inventory[idx];
-    if (!item) return;
-    var sellPrice = Math.max(1, Math.floor(item.price * 0.85));
-    if (!confirm('Продать "' + item.name + '" за ' + sellPrice + ' G?')) return;
-    state.gram += sellPrice;
-    item.count -= 1;
-    if (item.count <= 0) inventory.splice(idx, 1);
-    updateUI(); saveState();
-    showToast('+' + sellPrice + ' G', true);
-  }
-
-  function startLiveFeed() {
-    setInterval(function() {
-      var feed = document.getElementById('liveFeed');
-      var item = ITEMS_DB[Math.floor(Math.random() * ITEMS_DB.length)];
-      var div = document.createElement('div');
-      div.className = 'live-item';
-      div.innerHTML = '<span class="live-dot"></span><span class="live-text">' + item.name +
-        '<span class="live-price">' + item.price + gramIcon(10) + '</span></span>';
-      feed.insertBefore(div, feed.firstChild);
-      if (feed.children.length > 8) feed.removeChild(feed.lastChild);
-    }, 4000);
-  }
-
-  function switchTab(tabId, el) {
-    document.querySelectorAll('.tab-page').forEach(function(p){ p.classList.remove('active'); });
-    document.getElementById('tab-' + tabId).classList.add('active');
-    if (tabId === 'profile') { renderProfileInventory(); updateStatsUI(); updateRankUI(); }
-  }
-
-  function openGame(gameId) {
-    document.body.classList.add('screen-open');
-    document.getElementById('screen-' + gameId).classList.add('active');
-  }
-  function closeGame(gameId) {
-    document.getElementById('screen-' + gameId).classList.remove('active');
-    document.body.classList.remove('screen-open');
-  }
-
-  function renderCases() {
-    var grid = document.getElementById('casesGrid');
-    grid.innerHTML = '';
-    CASES.forEach(function(c) {
-      var div = document.createElement('div');
-      div.className = 'case-card';
-      div.onclick = function() { openCaseScreen(c.id); };
-      div.innerHTML = '<div class="case-name">' + c.name + '</div><div class="case-price">' + gramIcon(14) + c.price + '</div>';
-      grid.appendChild(div);
-    });
-  }
-
-  function getRandomItemByRarity(rarity) {
-    var pool = ITEMS_DB.filter(function(i) { return i.rarity === rarity; });
-    if (pool.length === 0) pool = ITEMS_DB.filter(function(i) { return i.rarity === 'common'; });
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
-
-  function getRandomItemFromCase(caseConfig) {
-    var rnd = Math.random() * 100, cur = 0, chosen = 'common';
-    for (var cat in caseConfig.pool) {
-      cur += caseConfig.pool[cat];
-      if (rnd <= cur) { chosen = cat; break; }
-    }
-    return getCappedItem(getRandomItemByRarity(chosen));
-  }
-
-  function openCaseScreen(caseId) {
-    currentCase = CASES.find(function(c){ return c.id === caseId; });
-    document.getElementById('openingCaseName').innerText = currentCase.name;
-    document.getElementById('casePrice').innerText = currentCase.price;
-    document.getElementById('openingScreen').classList.add('active');
-    document.body.classList.add('screen-open');
-    renderDropGrid(currentCase);
-    resetRoulette(currentCase);
-    document.getElementById('openingScreen').scrollTop = 0;
-  }
-
-  function closeCaseScreen() {
-    if (!isOpening) {
-      document.getElementById('openingScreen').classList.remove('active');
-      document.body.classList.remove('screen-open');
-    }
-  }
-
-  function renderDropGrid(caseConfig) {
-    var grid = document.getElementById('dropGrid');
-    grid.innerHTML = '';
-    var allItems = [];
-    for (var cat in caseConfig.pool) {
-      if (caseConfig.pool[cat] > 0) allItems = allItems.concat(ITEMS_DB.filter(function(i){ return i.rarity === cat; }));
-    }
-    allItems.sort(function(a, b) { return b.price - a.price; });
-    var seen = {};
-    allItems.forEach(function(item) {
-      var capped = getCappedItem(item);
-      if (seen[capped.name]) return;
-      seen[capped.name] = true;
-      var rc = getRarityClass(capped.rarity);
-      var div = document.createElement('div');
-      div.className = 'drop-card';
-      div.innerHTML =
-        '<div class="drop-card-icon">' + getItemIcon(capped) + '</div>' +
-        '<div class="drop-card-name">' + capped.name + '</div>' +
-        '<div class="drop-card-price">' + capped.price + gramIcon(9) + '</div>' +
-        '<div class="rarity-bar ' + rc + '"></div>';
-      grid.appendChild(div);
-    });
-  }
-
-  function createRouletteItem(item) {
-    var rc = getRarityClass(item.rarity);
-    var div = document.createElement('div');
-    div.className = 'roulette-item';
-    div.innerHTML = '<div class="roulette-item-icon">' + getItemIcon(item) + '</div>' +
-                    '<div class="roulette-item-name">' + item.name + '</div>' +
-                    '<div class="rarity-bar ' + rc + '"></div>';
-    return div;
-  }
-
-  function resetRoulette(caseConfig) {
-    var track = document.getElementById('rouletteTrack');
-    track.style.transition = 'none'; track.style.transform = 'translateX(0)'; track.innerHTML = '';
-    for (var i = 0; i < 60; i++) track.appendChild(createRouletteItem(getRandomItemFromCase(caseConfig)));
-  }
-
-  function runCaseOpening() {
-    if (isOpening || state.gram < currentCase.price) return;
-    state.gram -= currentCase.price;
-    state.totalBets += currentCase.price;
-    state.gamesPlayed += 1;
-    updateUI(); saveState();
-
-    isOpening = true;
-    document.getElementById('btnOpenCase').disabled = true;
-    var winItem = getRandomItemFromCase(currentCase);
-    var track = document.getElementById('rouletteTrack');
-    track.style.transition = 'none'; track.style.transform = 'translateX(0)'; track.innerHTML = '';
-    var winIndex = 90;
-    for (var i = 0; i < 100; i++) {
-      if (i === winIndex) track.appendChild(createRouletteItem(winItem));
-      else track.appendChild(createRouletteItem(getRandomItemFromCase(currentCase)));
-    }
-    var step = 96;
-    var areaWidth = document.getElementById('rouletteArea').clientWidth;
-    var targetX = (areaWidth / 2) - 45 - (winIndex * step) + (Math.floor(Math.random() * 20) - 10);
-    track.offsetHeight;
-    requestAnimationFrame(function() {
-      setTimeout(function() {
-        track.style.transition = 'transform 5s cubic-bezier(0.15, 0.85, 0.25, 1.05)';
-        track.style.transform = 'translateX(' + targetX + 'px)';
-      }, 20);
-    });
-    setTimeout(function() {
-      isOpening = false; document.getElementById('btnOpenCase').disabled = false;
-      if (winItem.price >= currentCase.price) state.wins += 1;
-      if (winItem.price > state.bestWin) { state.bestWin = winItem.price; state.bestGame = 'Кейс "' + currentCase.name + '"'; }
-      addToInventory(winItem);
-      updateUI(); saveState();
-      document.getElementById('winName').innerText = winItem.name;
-      document.getElementById('winPrice').innerHTML = winItem.price + gramIcon(14);
-      document.getElementById('winModalBtn').innerText = 'ЗАБРАТЬ';
-      document.getElementById('winModal').classList.add('active');
-    }, 5200);
-  }
-
-  function addToInventory(item) {
-    var existing = inventory.find(function(i){ return i.name === item.name; });
-    if (existing) existing.count += 1;
-    else inventory.push({ name: item.name, price: item.price, rarity: item.rarity, count: 1 });
-    renderProfileInventory();
-  }
-  function removeFromInventory(itemName) {
-    var idx = inventory.findIndex(function(i){ return i.name === itemName; });
-    if (idx !== -1) {
-      inventory[idx].count -= 1;
-      if (inventory[idx].count <= 0) inventory.splice(idx, 1);
-    }
-    renderProfileInventory();
-  }
-
-  function sellItemFromModal(idx) {
-    if (modalMode !== 'from') return;
-    var item = inventory[idx]; if (!item) return;
-    var sellPrice = Math.max(1, Math.floor(item.price * 0.85));
-    if (!confirm('Продать "' + item.name + '" за ' + sellPrice + ' G?')) return;
-    state.gram += sellPrice;
-    item.count -= 1;
-    if (item.count <= 0) inventory.splice(idx, 1);
-    updateUI(); saveState();
-    showToast('+' + sellPrice + ' G', true);
-    openModal('from');
-  }
-
-  function setMultiplier(mult, btnElement) {
-    document.querySelectorAll('.mult-btn').forEach(function(b){ b.classList.remove('active'); });
-    if (btnElement) btnElement.classList.add('active');
-    currentMultiplier = mult;
-    if (!upgradeFrom) {
-      upgradeTo = null;
-      document.getElementById('targetInfo').innerHTML = 'Выберите предмет слева';
-      updateUpgradeUI(); return;
-    }
-    var targetPrice = upgradeFrom.price * mult;
-    var closestItem = null, minDiff = Infinity;
-    ITEMS_DB.forEach(function(item) {
-      if (item.price > upgradeFrom.price) {
-        var diff = Math.abs(item.price - targetPrice);
-        if (diff < minDiff) { minDiff = diff; closestItem = item; }
-      }
-    });
-    if (closestItem) {
-      upgradeTo = closestItem;
-      document.getElementById('targetInfo').innerHTML = 'Цель: <span>' + targetPrice.toFixed(0) + ' G</span>';
-    } else {
-      upgradeTo = null;
-      document.getElementById('targetInfo').innerHTML = 'Нет подходящих';
-    }
-    updateUpgradeUI();
-  }
-
-  function openModal(mode) {
-    modalMode = mode;
-    document.getElementById('modalTitle').innerText = mode === 'from' ? 'Инвентарь' : 'Выбор цели';
-    var grid = document.getElementById('modalGrid');
-    grid.innerHTML = '';
-    if (mode === 'from') {
-      if (inventory.length === 0) {
-        grid.innerHTML = '<div class="empty-inventory" style="grid-column: span 3;">Инвентарь пуст</div>';
-        document.getElementById('modalOverlay').classList.add('active');
-        return;
-      }
-      inventory.forEach(function(item, idx) {
-        var rc = getRarityClass(item.rarity);
-        var div = document.createElement('div');
-        div.className = 'inv-item';
-        div.innerHTML = '<div class="inv-count">×' + item.count + '</div><div class="inv-item-icon">' + getItemIcon(item) + '</div><div class="inv-name">' + item.name + '</div><div class="inv-price">' + item.price + gramIcon(10) + '</div><div class="rarity-bar ' + rc + '"></div><button class="sell-btn" onclick="event.stopPropagation(); sellItemFromModal(' + idx + ')">Продать</button>';
-        div.onclick = function() { selectItem(item); };
-        grid.appendChild(div);
-      });
-    } else {
-      ITEMS_DB.forEach(function(item) {
-        var rc = getRarityClass(item.rarity);
-        var div = document.createElement('div');
-        div.className = 'inv-item';
-        div.innerHTML = '<div class="inv-item-icon">' + getItemIcon(item) + '</div><div class="inv-name">' + item.name + '</div><div class="inv-price">' + item.price + gramIcon(10) + '</div><div class="rarity-bar ' + rc + '"></div>';
-        div.onclick = function() { selectItem(item); };
-        grid.appendChild(div);
-      });
-    }
-    document.getElementById('modalOverlay').classList.add('active');
-  }
-  function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); }
-
-  function selectItem(item) {
-    if (modalMode === 'from') {
-      upgradeFrom = item; upgradeTo = null; currentMultiplier = null;
-      document.querySelectorAll('.mult-btn').forEach(function(b){ b.classList.remove('active'); });
-      document.getElementById('targetInfo').innerHTML = '';
-    } else {
-      upgradeTo = item; currentMultiplier = null;
-      document.querySelectorAll('.mult-btn').forEach(function(b){ b.classList.remove('active'); });
-      document.getElementById('targetInfo').innerHTML = '';
-    }
-    closeModal(); updateUpgradeUI();
-  }
-
-  function updateUpgradeUI() {
-    var slotFrom = document.getElementById('slotFrom'), slotTo = document.getElementById('slotTo');
-    if (upgradeFrom) {
-      slotFrom.className = 'slot filled';
-      slotFrom.innerHTML = '<div class="slot-name">' + upgradeFrom.name + '</div><div class="slot-price">' + upgradeFrom.price + gramIcon(10) + '</div><div class="rarity-bar ' + getRarityClass(upgradeFrom.rarity) + '" style="margin-top:6px;"></div>';
-    } else {
-      slotFrom.className = 'slot';
-      slotFrom.innerHTML = '<div class="slot-name">Выбрать</div><div class="slot-price">предмет</div>';
-    }
-    if (upgradeTo) {
-      slotTo.className = 'slot filled';
-      slotTo.innerHTML = '<div class="slot-name">' + upgradeTo.name + '</div><div class="slot-price">' + upgradeTo.price + gramIcon(10) + '</div><div class="rarity-bar ' + getRarityClass(upgradeTo.rarity) + '" style="margin-top:6px;"></div>';
-    } else {
-      slotTo.className = 'slot';
-      slotTo.innerHTML = '<div class="slot-name">Цель</div><div class="slot-price">предмет</div>';
-    }
-    var chance = 0;
-    if (upgradeFrom && upgradeTo) {
-      if (upgradeTo.price <= upgradeFrom.price) chance = 0;
-      else { chance = (upgradeFrom.price / upgradeTo.price) * 100; if (chance > 95) chance = 95; }
-    }
-    var chanceEl = document.getElementById('upgradeChance');
-    chanceEl.innerText = chance.toFixed(1) + '%';
-    var deg = (chance / 100) * 360;
-    document.getElementById('wheelBg').style.background = 'conic-gradient(var(--accent) 0deg, var(--accent) ' + deg + 'deg, var(--surface-2) ' + deg + 'deg, var(--surface-2) 360deg)';
-    document.getElementById('btnUpgrade').disabled = isUpgrading || !(upgradeFrom && upgradeTo && chance > 0);
-  }
-
-  function runUpgrade() {
-    if (isUpgrading) return;
-    if (!upgradeFrom || !upgradeTo) return;
-    var chance = (upgradeFrom.price / upgradeTo.price) * 100;
-    if (chance > 95) chance = 95;
-    if (chance <= 0) return;
-
-    isUpgrading = true;
-    document.getElementById('btnUpgrade').disabled = true;
-
-    var arrow = document.getElementById('arrow');
-    var wheel = document.getElementById('wheelWrapper');
-    var winDeg = (chance / 100) * 360;
-    var stopAngle = Math.random() * 360;
-    var isWin = stopAngle < winDeg;
-    var baseSpins = 360 * (4 + Math.floor(Math.random() * 2));
-    var finalAngle = baseSpins + stopAngle;
-
-    arrow.style.transition = 'none';
-    arrow.style.transform = 'rotate(0deg)';
-    void arrow.offsetWidth;
-
-    requestAnimationFrame(function() {
-      arrow.style.transition = 'transform 4s cubic-bezier(0.2, 0.9, 0.3, 1.05)';
-      arrow.style.transform = 'rotate(' + finalAngle + 'deg)';
-    });
-
-    setTimeout(function() {
-      wheel.classList.remove('win', 'lose');
-      wheel.classList.add(isWin ? 'win' : 'lose');
-      arrow.style.transition = 'none';
-      arrow.style.transform = 'rotate(' + (finalAngle % 360) + 'deg)';
-      void arrow.offsetWidth;
-
-      state.gamesPlayed += 1;
-      state.totalBets += upgradeFrom.price;
-
-      if (isWin) {
-        state.wins += 1;
-        if (upgradeTo.price > state.bestWin) { state.bestWin = upgradeTo.price; state.bestGame = 'Апгрейд'; }
-        addToInventory(upgradeTo);
-        document.getElementById('winName').innerText = 'Успех';
-        document.getElementById('winPrice').innerText = 'Вы получили: ' + upgradeTo.name;
-        document.getElementById('winModalBtn').innerText = 'ЗАБРАТЬ';
-      } else {
-        document.getElementById('winName').innerText = 'Провал';
-        document.getElementById('winPrice').innerText = 'Предмет сгорел';
-        document.getElementById('winModalBtn').innerText = 'ЗАКРЫТЬ';
-      }
-      document.getElementById('winModal').classList.add('active');
-
-      removeFromInventory(upgradeFrom.name);
-      updateUI(); saveState();
-
-      upgradeFrom = null; upgradeTo = null; currentMultiplier = null;
-      document.querySelectorAll('.mult-btn').forEach(function(b){ b.classList.remove('active'); });
-      document.getElementById('targetInfo').innerHTML = '';
-      isUpgrading = false;
-      updateUpgradeUI();
-      setTimeout(function(){ wheel.classList.remove('win', 'lose'); }, 1200);
-    }, 4100);
-  }
-
-  (function initPillBar() {
-    var bar = document.getElementById('iosPillBar');
-    var thumb = document.getElementById('iosPillThumb');
-    if (!bar || !thumb) return;
-
-    function moveThumbTo(activeBtn) {
-      var barRect = bar.getBoundingClientRect();
-      var btnRect = activeBtn.getBoundingClientRect();
-      var thumbSize = thumb.offsetWidth;
-      var centerX = btnRect.left - barRect.left + btnRect.width / 2;
-      var left = centerX - thumbSize / 2;
-      thumb.style.left = left + 'px';
-    }
-
-    var active = bar.querySelector('.pill-item.active');
-    if (active) requestAnimationFrame(function() { moveThumbTo(active); });
-
-    window.addEventListener('resize', function() {
-      var a = bar.querySelector('.pill-item.active');
-      if (a) moveThumbTo(a);
-    });
-
-    bar.querySelectorAll('.pill-item').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        bar.querySelectorAll('.pill-item').forEach(function(b){ b.classList.remove('active'); });
-        btn.classList.add('active');
-        moveThumbTo(btn);
-      });
-    });
-  })();
-
-  injectGramIcons();
-  updateUI();
-  renderCases();
-  startLiveFeed();
-</script>
-</body>
-</html>
+  .btn-upgrade-action { width: 100%; max-width: 360px; padding: 14px; border-radius: 10px;
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: background .15s, 
