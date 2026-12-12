@@ -965,6 +965,57 @@
     height: 24px;
   }
 
+  .drop-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .drop-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+  }
+  .drop-card-icon {
+    width: 100%;
+    aspect-ratio: 1;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-3);
+    overflow: hidden;
+  }
+  .drop-card-icon svg { width: 18px; height: 18px; }
+  .drop-card-icon img { width: 100%; height: 100%; object-fit: contain; }
+  .drop-card-name {
+    font-size: 9px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.15;
+    height: 22px;
+    overflow: hidden;
+    width: 100%;
+    word-break: break-word;
+  }
+  .drop-card-price {
+    font-size: 10px;
+    font-weight: 600;
+    font-family: var(--mono);
+    color: var(--text-2);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .drop-card-price .gram-inline { width: 9px; height: 9px; }
+
   .rarity-bar {
     width: 100%;
     height: 2px;
@@ -1665,7 +1716,7 @@
     </div>
     <div style="padding: 0 20px 60px;">
       <div style="font-size:12px; color:var(--text-3); font-weight:600; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px;">Возможные дропы</div>
-      <div class="cases-grid" id="dropGrid"></div>
+      <div class="drop-grid" id="dropGrid"></div>
     </div>
   </div>
 
@@ -2078,8 +2129,12 @@
       seen[capped.name] = true;
       var rc = getRarityClass(capped.rarity);
       var div = document.createElement('div');
-      div.className = 'case-card';
-      div.innerHTML = '<div class="inv-card-icon" style="aspect-ratio:1; margin-bottom:6px;">' + getItemIcon(capped) + '</div><div class="case-name" style="font-size:11px; height:28px; overflow:hidden;">' + capped.name + '</div><div class="case-price">' + gramIcon(12) + capped.price + '</div><div class="rarity-bar ' + rc + '" style="margin-top:6px;"></div>';
+      div.className = 'drop-card';
+      div.innerHTML =
+        '<div class="drop-card-icon">' + getItemIcon(capped) + '</div>' +
+        '<div class="drop-card-name">' + capped.name + '</div>' +
+        '<div class="drop-card-price">' + capped.price + gramIcon(9) + '</div>' +
+        '<div class="rarity-bar ' + rc + '"></div>';
       grid.appendChild(div);
     });
   }
